@@ -10,7 +10,7 @@ struct PopupView: View {
             Label("Call su Teams in corso", systemImage: "waveform").font(.headline)
             Text("Vuoi registrarla e trascriverla?").foregroundStyle(.secondary)
             if api.link != .linked {
-                Text("Teams non è ancora collegato: verranno registrati solo gli altri.")
+                Text("Per ora viene registrata solo la voce degli altri, non la tua.")
                     .font(.callout).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
             }
             HStack {
@@ -104,22 +104,19 @@ struct MainView: View {
     }
 }
 
-/// Spiega come collegare Teams finché non è collegato.
+/// Avvisa che la tua voce non viene registrata finché lo stato del muto non è disponibile.
 struct TeamsLinkBanner: View {
     @EnvironmentObject var api: TeamsAPI
-    @AppStorage("teamsAPIToken") private var token = ""
 
     var body: some View {
-        if api.link != .linked, token.isEmpty {
+        if api.link != .linked {
             HStack(alignment: .top, spacing: 10) {
                 Image(systemName: "mic.slash").foregroundStyle(.orange)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("Collega Teams per registrare anche la tua voce").bold()
-                    Text(api.link == .waitingForPairing
-                        ? "Teams sta chiedendo di autorizzare MeetingRecorder: premi Consenti."
-                        : "In Teams apri Impostazioni > Privacy > API app di terze parti, e abilita l'API. "
-                            + "Alla prima call Teams ti chiederà di consentire MeetingRecorder. "
-                            + "Serve a sapere quando sei in muto: fino ad allora il tuo microfono non viene registrato.")
+                    Text("La tua voce non viene ancora registrata").bold()
+                    Text("L'app registra il tuo microfono solo quando sa che non sei in muto. Il modo che usava per "
+                        + "saperlo è stato ritirato da Microsoft e il nuovo è in preparazione: fino ad allora "
+                        + "le trascrizioni contengono solo gli altri. Non c'è nulla da attivare in Teams.")
                         .font(.callout).foregroundStyle(.secondary)
                         // Larghezza minima: misurato a larghezza zero, il testo chiederebbe migliaia di punti in altezza.
                         .frame(minWidth: 360, alignment: .leading).fixedSize(horizontal: false, vertical: true)
@@ -212,7 +209,7 @@ struct MeetingView: View {
                     .help("Quante persone parlano oltre a te")
                 }
                 if meeting.micUnverified == true {
-                    Label("In alcuni momenti Teams non era collegato: lì la tua voce non è stata registrata.", systemImage: "mic.slash")
+                    Label("La tua voce non è stata registrata in tutta la call o in una parte.", systemImage: "mic.slash")
                         .font(.caption).foregroundStyle(.orange)
                 }
             }

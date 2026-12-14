@@ -38,7 +38,7 @@ final class AppModel: ObservableObject {
     }
 
     func start() {
-        api.start()
+        // L'API locale di Teams è stata ritirata da Microsoft il 30/6/2026: non la avvio più.
         monitor.start()
     }
 

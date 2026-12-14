@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.1 (14 dicembre 2026)
+
+**La tua voce non viene ancora registrata.** Microsoft ha ritirato il 30 giugno 2026 l'API di Teams che l'app usava per sapere quando sei in muto. Il nuovo metodo arriverà in una prossima versione.
+
+- Il numero di versione e queste note si trovano nel menu Aiuto e nel menu dell'icona in alto.
+- Tolto l'avviso che chiedeva di attivare in Teams un'opzione che non esiste più.
+- L'app non prova più a collegarsi all'API ritirata.
+
 ## 0.1.0 (11 dicembre 2026)
 
 Prima versione.

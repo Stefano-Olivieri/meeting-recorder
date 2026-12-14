@@ -4,7 +4,7 @@ App per Mac che registra le call di Microsoft Teams e le trascrive indicando chi
 
 ![Finestra con una trascrizione di esempio](docs/finestra.png)
 
-> **Stato: 0.1.0, prima versione. Al momento registra solo gli altri partecipanti, non la tua voce.** Per sapere quando sei in muto l'app usava l'API locale di Teams, che Microsoft [ha ritirato il 30 giugno 2026](https://mc.merill.net/message/MC1266901). Senza conoscere lo stato del muto il microfono resta chiuso. Un nuovo metodo è in sviluppo.
+> **Stato: versione 0.1.1. Al momento registra solo gli altri partecipanti, non la tua voce.** Per sapere quando sei in muto l'app usava l'API locale di Teams, che Microsoft [ha ritirato il 30 giugno 2026](https://mc.merill.net/message/MC1266901). Senza conoscere lo stato del muto il microfono resta chiuso. Un nuovo metodo è in sviluppo.
 >
 > Rilevamento della call, popup e registrazione degli altri funzionano in una call reale. Trascrizione, divisione delle voci e rimozione dell'eco sono state provate solo con audio sintetico.
 
@@ -77,7 +77,7 @@ MeetingRecorder --monitor 30                         # mostra per 30 s cosa rile
 
 ## Limiti noti
 
-- La tua voce non viene registrata finché non c'è un nuovo modo per leggere il muto. L'avviso arancione nell'app chiede di attivare l'API di Teams, ma l'opzione non esiste più: ignoralo.
+- La tua voce non viene registrata finché non c'è un nuovo modo per leggere il muto.
 - Solo Microsoft Teams. Zoom, Meet e Slack non sono rilevati.
 - Con registrazioni brevi o voci simili il conteggio automatico può unire due persone: indica il numero in *Persone*.
 - Una sola lingua per call.
@@ -92,6 +92,10 @@ MeetingRecorder --monitor 30                         # mostra per 30 s cosa rile
 L'app non avvisa gli altri partecipanti. Informali prima di registrare, e verifica le leggi del tuo Paese e le regole della tua azienda.
 
 Progetto indipendente, non affiliato a Microsoft.
+
+## Versioni
+
+Il numero della versione installata è nel menu *Aiuto* e nel menu dell'icona in alto. Le novità di ogni versione sono nel [CHANGELOG](CHANGELOG.md).
 
 ## Licenza
 

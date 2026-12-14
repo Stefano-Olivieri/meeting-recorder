@@ -4,11 +4,12 @@ import ServiceManagement
 import SwiftUI
 
 @MainActor
-final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindowDelegate {
     private let model = AppModel()
     private var status: NSStatusItem!
     private var popup: NSPanel?
     private var window: NSWindow?
+    private var changelog: NSWindow?
     private var bag: Set<AnyCancellable> = []
 
     func applicationDidFinishLaunching(_ n: Notification) {
@@ -16,7 +17,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let menu = NSMenu()
         menu.delegate = self
         status.menu = menu
-        installEditMenu()
+        installMainMenu()
 
         model.$askToRecord.removeDuplicates().receive(on: RunLoop.main).sink { [weak self] ask in
             MainActor.assumeIsolated { ask ? self?.showPopup() : self?.closePopup() }
@@ -72,6 +73,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         login.state = SMAppService.mainApp.status == .enabled ? .on : .off
         menu.addItem(login)
         menu.addItem(.separator())
+        add("Novità della versione \(Version.current)…", #selector(showChangelog))
         menu.addItem(NSMenuItem(title: "Esci", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
     }
 
@@ -84,21 +86,89 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         } catch { show(alert: "Impostazione non modificata: \(error.localizedDescription)") }
     }
 
-    /// Senza menu Modifica, copia e incolla non funzionano nei campi di testo.
-    private func installEditMenu() {
-        let main = NSMenu(), app = NSMenuItem(), edit = NSMenuItem()
-        app.submenu = NSMenu()
-        app.submenu?.addItem(withTitle: "Esci", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
-        let e = NSMenu(title: "Modifica")
-        e.addItem(withTitle: "Annulla", action: Selector(("undo:")), keyEquivalent: "z")
-        e.addItem(withTitle: "Taglia", action: #selector(NSText.cut(_:)), keyEquivalent: "x")
-        e.addItem(withTitle: "Copia", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
-        e.addItem(withTitle: "Incolla", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
-        e.addItem(withTitle: "Seleziona tutto", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
-        e.addItem(withTitle: "Chiudi finestra", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
-        edit.submenu = e
-        main.items = [app, edit]
+    /// Barra dei menu, visibile mentre la finestra è aperta.
+    private func installMainMenu() {
+        let main = NSMenu()
+        func submenu(_ title: String, _ items: [NSMenuItem]) -> NSMenu {
+            let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
+            let m = NSMenu(title: title)
+            items.forEach(m.addItem)
+            item.submenu = m
+            main.addItem(item)
+            return m
+        }
+        func item(_ title: String, _ action: Selector?, _ key: String = "", target: AnyObject? = nil) -> NSMenuItem {
+            let i = NSMenuItem(title: title, action: action, keyEquivalent: key)
+            i.target = target
+            return i
+        }
+        _ = submenu("Meeting Recorder", [
+            item("Informazioni su Meeting Recorder", #selector(about), target: self),
+            .separator(),
+            item("Nascondi Meeting Recorder", #selector(NSApplication.hide(_:)), "h"),
+            item("Esci da Meeting Recorder", #selector(NSApplication.terminate(_:)), "q"),
+        ])
+        _ = submenu("Modifica", [
+            item("Annulla", Selector(("undo:")), "z"),
+            .separator(),
+            item("Taglia", #selector(NSText.cut(_:)), "x"),
+            item("Copia", #selector(NSText.copy(_:)), "c"),
+            item("Incolla", #selector(NSText.paste(_:)), "v"),
+            item("Seleziona tutto", #selector(NSText.selectAll(_:)), "a"),
+        ])
+        _ = submenu("Finestra", [
+            item("Chiudi", #selector(NSWindow.performClose(_:)), "w"),
+            item("Riduci a icona", #selector(NSWindow.performMiniaturize(_:)), "m"),
+        ])
+        let version = item("Versione \(Version.current)", nil)
+        version.isEnabled = false
+        NSApp.helpMenu = submenu("Aiuto", [
+            version,
+            item("Novità della versione…", #selector(showChangelog), target: self),
+        ])
         NSApp.mainMenu = main
+    }
+
+    @objc private func about() {
+        NSApp.activate(ignoringOtherApps: true)
+        NSApp.orderFrontStandardAboutPanel(options: [
+            .credits: NSAttributedString(
+                string: "Registra e trascrive le call di Microsoft Teams, in locale.",
+                attributes: [.font: NSFont.systemFont(ofSize: 11), .foregroundColor: NSColor.secondaryLabelColor])
+        ])
+    }
+
+    @objc func showChangelog() {
+        if changelog == nil {
+            let w = NSWindow(
+                contentRect: NSRect(x: 0, y: 0, width: 520, height: 480),
+                styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
+            w.title = "Novità di Meeting Recorder"
+            w.isReleasedWhenClosed = false
+            w.delegate = self
+            let scroll = NSTextView.scrollableTextView()
+            let text = scroll.documentView as! NSTextView
+            text.isEditable = false
+            text.textContainerInset = NSSize(width: 18, height: 18)
+            text.textStorage?.setAttributedString(Version.changelog())
+            w.contentView = scroll
+            w.center()
+            changelog = w
+        }
+        showInMenuBar()
+        changelog?.makeKeyAndOrderFront(nil)
+    }
+
+    /// Con una finestra aperta l'app compare nel Dock e ha la sua barra dei menu; senza, resta solo l'icona in alto.
+    private func showInMenuBar() {
+        NSApp.setActivationPolicy(.regular)
+        NSApp.activate(ignoringOtherApps: true)
+    }
+
+    func windowWillClose(_ n: Notification) {
+        let closing = n.object as? NSWindow
+        let others = [window, changelog].compactMap { $0 }.filter { $0 !== closing && $0.isVisible }
+        if others.isEmpty { NSApp.setActivationPolicy(.accessory) }
     }
 
     // MARK: Finestre
@@ -115,9 +185,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             w.contentView = MainView.host(model)
             w.setContentSize(NSSize(width: 960, height: 620))
             w.center()
+            w.delegate = self
             window = w
         }
-        NSApp.activate(ignoringOtherApps: true)
+        showInMenuBar()
         window?.makeKeyAndOrderFront(nil)
     }
 
@@ -164,7 +235,7 @@ extension AppModel.MicState {
         case .recording: "Microfono: registrato"
         case .mutedInTeams: "Microfono: spento su Teams, non registrato"
         case .mutedOnMac: "Microfono: spento sul Mac, non registrato"
-        case .unknown: "Microfono: non registrato, Teams non è collegato"
+        case .unknown: "Microfono: non registrato (stato del muto non disponibile)"
         }
     }
 }
