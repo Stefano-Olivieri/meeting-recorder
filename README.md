@@ -4,13 +4,15 @@ App per Mac che registra le call di Microsoft Teams e le trascrive indicando chi
 
 ![Finestra con una trascrizione di esempio](docs/finestra.png)
 
-> **Stato: 0.1.0, prima versione.** Trascrizione, divisione delle voci, rimozione dell'eco e lettura del muto sono state provate con audio sintetico e con un Teams simulato. La registrazione di una call reale è ancora da collaudare.
+> **Stato: 0.1.0, prima versione. Al momento registra solo gli altri partecipanti, non la tua voce.** Per sapere quando sei in muto l'app usava l'API locale di Teams, che Microsoft [ha ritirato il 30 giugno 2026](https://mc.merill.net/message/MC1266901). Senza conoscere lo stato del muto il microfono resta chiuso. Un nuovo metodo è in sviluppo.
+>
+> Rilevamento della call, popup e registrazione degli altri funzionano in una call reale. Trascrizione, divisione delle voci e rimozione dell'eco sono state provate solo con audio sintetico.
 
 ## Cosa fa
 
 - **Ti ricorda di registrare.** Quando inizia una call su Teams compare un popup con *Registra* e *Ignora*. Non parte nulla senza il tuo clic, e a fine call si ferma da sola.
 - **Registra te e gli altri su tracce separate**, senza driver audio aggiuntivi e senza bot che entrano nella call.
-- **Rispetta il muto.** Se sei in muto su Teams o sul Mac il microfono viene chiuso. Se lo stato del muto non è noto, resta chiuso.
+- **Rispetta il muto.** Se sei in muto il microfono viene chiuso. Se lo stato del muto non è noto, resta chiuso: per questo oggi la tua voce non viene registrata (vedi *Stato*).
 - **Funziona anche con le casse.** Le voci degli altri riprese dal microfono vengono tolte prima della trascrizione.
 - **Trascrive in italiano e inglese**, riconoscendo la lingua della call.
 - **Distingue le voci**: *Io*, *Persona 1*, *Persona 2*… Puoi rinominarle e, se il conteggio automatico sbaglia, indicare quante persone parlano.
@@ -35,9 +37,8 @@ Alla prima trascrizione vengono scaricati i modelli da Hugging Face (circa 630 M
 
 ### Primo avvio
 
-1. **Collega Teams.** In Teams apri *Impostazioni > Privacy > API app di terze parti* e abilita l'API. Alla prima call Teams chiede di autorizzare *MeetingRecorder*: premi *Consenti*. Serve a sapere quando sei in muto; senza, vengono registrati solo gli altri. Alcune aziende disattivano questa opzione.
-2. **Concedi i permessi.** Alla prima registrazione macOS chiede l'accesso al microfono e all'audio di sistema.
-3. **Facoltativo:** dal menu nella barra in alto attiva *Apri all'avvio del Mac*. Il popup compare solo se l'app è aperta.
+1. **Concedi i permessi.** Alla prima registrazione macOS chiede l'accesso al microfono e all'audio di sistema.
+2. **Facoltativo:** dal menu nella barra in alto attiva *Apri all'avvio del Mac*. Il popup compare solo se l'app è aperta.
 
 Se ricompili l'app, macOS può chiedere di nuovo i permessi, perché non è firmata con un certificato Apple.
 
@@ -59,8 +60,8 @@ I modelli sono in `~/Library/Application Support/MeetingRecorder`.
 | Passaggio | Tecnologia |
 |---|---|
 | Audio di Teams | Process tap di Core Audio |
-| Inizio e fine call | Uso dell'audio da parte di Teams e API locale di Teams |
-| Muto | API locale di Teams (`127.0.0.1:8124`) |
+| Inizio e fine call | Uso dell'audio da parte di Teams |
+| Muto | Da sostituire: l'API locale di Teams usata finora è stata ritirata da Microsoft |
 | Eco | Filtro adattivo di Kalman in frequenza, con la traccia di Teams come riferimento |
 | Trascrizione | Whisper large-v3 turbo con [WhisperKit](https://github.com/argmaxinc/WhisperKit) |
 | Parlato e voci | [FluidAudio](https://github.com/FluidInference/FluidAudio) |
@@ -76,6 +77,7 @@ MeetingRecorder --monitor 30                         # mostra per 30 s cosa rile
 
 ## Limiti noti
 
+- La tua voce non viene registrata finché non c'è un nuovo modo per leggere il muto. L'avviso arancione nell'app chiede di attivare l'API di Teams, ma l'opzione non esiste più: ignoralo.
 - Solo Microsoft Teams. Zoom, Meet e Slack non sono rilevati.
 - Con registrazioni brevi o voci simili il conteggio automatico può unire due persone: indica il numero in *Persone*.
 - Una sola lingua per call.
