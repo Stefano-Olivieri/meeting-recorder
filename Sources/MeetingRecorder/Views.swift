@@ -10,7 +10,7 @@ struct PopupView: View {
             Label("Call su Teams in corso", systemImage: "waveform").font(.headline)
             Text("Vuoi registrarla e trascriverla?").foregroundStyle(.secondary)
             if api.link != .linked {
-                Text("Per ora viene registrata solo la voce degli altri, non la tua.")
+                Text("Il tuo microfono viene registrato anche quando sei in muto su Teams.")
                     .font(.callout).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
             }
             HStack {
@@ -104,19 +104,18 @@ struct MainView: View {
     }
 }
 
-/// Avvisa che la tua voce non viene registrata finché lo stato del muto non è disponibile.
+/// Avvisa che il microfono è registrato anche in muto, finché lo stato del muto non è disponibile.
 struct TeamsLinkBanner: View {
     @EnvironmentObject var api: TeamsAPI
 
     var body: some View {
         if api.link != .linked {
             HStack(alignment: .top, spacing: 10) {
-                Image(systemName: "mic.slash").foregroundStyle(.orange)
+                Image(systemName: "mic").foregroundStyle(.orange)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("La tua voce non viene ancora registrata").bold()
-                    Text("L'app registra il tuo microfono solo quando sa che non sei in muto. Il modo che usava per "
-                        + "saperlo è stato ritirato da Microsoft e il nuovo è in preparazione: fino ad allora "
-                        + "le trascrizioni contengono solo gli altri. Non c'è nulla da attivare in Teams.")
+                    Text("Il tuo microfono viene registrato anche quando sei in muto").bold()
+                    Text("Durante la registrazione l'app non sa quando sei in muto su Teams: quello che dici in muto "
+                        + "finisce nell'audio e nella trascrizione. Il rispetto del muto arriverà in una prossima versione.")
                         .font(.callout).foregroundStyle(.secondary)
                         // Larghezza minima: misurato a larghezza zero, il testo chiederebbe migliaia di punti in altezza.
                         .frame(minWidth: 360, alignment: .leading).fixedSize(horizontal: false, vertical: true)

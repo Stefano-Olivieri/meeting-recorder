@@ -4,7 +4,7 @@ App per Mac che registra le call di Microsoft Teams e le trascrive indicando chi
 
 ![Finestra con una trascrizione di esempio](docs/finestra.png)
 
-> **Stato: versione 0.1.1. Al momento registra solo gli altri partecipanti, non la tua voce.** Per sapere quando sei in muto l'app usava l'API locale di Teams, che Microsoft [ha ritirato il 30 giugno 2026](https://mc.merill.net/message/MC1266901). Senza conoscere lo stato del muto il microfono resta chiuso. Un nuovo metodo è in sviluppo.
+> **Stato: versione 0.2.0. Il tuo microfono viene registrato per tutta la call, anche quando sei in muto su Teams.** L'app usava l'API locale di Teams per sapere quando sei in muto, ma Microsoft [l'ha ritirata il 30 giugno 2026](https://mc.merill.net/message/MC1266901), e il Mac non espone il muto di Teams in altro modo. Il rispetto del muto arriverà in una prossima versione.
 >
 > Rilevamento della call, popup e registrazione degli altri funzionano in una call reale. Trascrizione, divisione delle voci e rimozione dell'eco sono state provate solo con audio sintetico.
 
@@ -12,7 +12,7 @@ App per Mac che registra le call di Microsoft Teams e le trascrive indicando chi
 
 - **Ti ricorda di registrare.** Quando inizia una call su Teams compare un popup con *Registra* e *Ignora*. Non parte nulla senza il tuo clic, e a fine call si ferma da sola.
 - **Registra te e gli altri su tracce separate**, senza driver audio aggiuntivi e senza bot che entrano nella call.
-- **Rispetta il muto.** Se sei in muto il microfono viene chiuso. Se lo stato del muto non è noto, resta chiuso: per questo oggi la tua voce non viene registrata (vedi *Stato*).
+- **Registra anche in muto, per ora.** Il microfono è registrato per tutta la call, anche quando sei in muto su Teams (vedi *Stato*).
 - **Funziona anche con le casse.** Le voci degli altri riprese dal microfono vengono tolte prima della trascrizione.
 - **Trascrive in italiano e inglese**, riconoscendo la lingua della call.
 - **Distingue le voci**: *Io*, *Persona 1*, *Persona 2*… Puoi rinominarle e, se il conteggio automatico sbaglia, indicare quante persone parlano.
@@ -61,7 +61,7 @@ I modelli sono in `~/Library/Application Support/MeetingRecorder`.
 |---|---|
 | Audio di Teams | Process tap di Core Audio |
 | Inizio e fine call | Uso dell'audio da parte di Teams |
-| Muto | Da sostituire: l'API locale di Teams usata finora è stata ritirata da Microsoft |
+| Muto | Non ancora rilevato: l'API locale di Teams è stata ritirata e il Mac non espone il muto |
 | Eco | Filtro adattivo di Kalman in frequenza, con la traccia di Teams come riferimento |
 | Trascrizione | Whisper large-v3 turbo con [WhisperKit](https://github.com/argmaxinc/WhisperKit) |
 | Parlato e voci | [FluidAudio](https://github.com/FluidInference/FluidAudio) |
@@ -77,7 +77,7 @@ MeetingRecorder --monitor 30                         # mostra per 30 s cosa rile
 
 ## Limiti noti
 
-- La tua voce non viene registrata finché non c'è un nuovo modo per leggere il muto.
+- Il microfono viene registrato anche quando sei in muto su Teams: quello che dici in muto finisce nella trascrizione.
 - Solo Microsoft Teams. Zoom, Meet e Slack non sono rilevati.
 - Con registrazioni brevi o voci simili il conteggio automatico può unire due persone: indica il numero in *Persone*.
 - Una sola lingua per call.

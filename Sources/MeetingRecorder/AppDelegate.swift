@@ -232,9 +232,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
 extension AppModel.MicState {
     var label: String {
         switch self {
-        case .recording: "Microfono: registrato"
+        case .recording: "Microfono: registrato, anche quando sei in muto su Teams"
         case .mutedInTeams: "Microfono: spento su Teams, non registrato"
-        case .mutedOnMac: "Microfono: spento sul Mac, non registrato"
+        case .mutedOnMac: "Microfono: spento sul Mac"
         case .unknown: "Microfono: non registrato (stato del muto non disponibile)"
         }
     }

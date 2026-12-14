@@ -18,6 +18,16 @@ func command(_ args: [String]) async throws {
         for u in try await Transcriber.shared.splitVoices(folder: url, people: args.count > 3 ? Int(args[3]) : nil) {
             print(u.speaker, Meeting.clock(u.start), u.text.prefix(60))
         }
+    case "--test-record":  // cartella: registra 5 s come in una call e scrive il risultato in risultato.txt
+        let r = try Recorder(folder: url)
+        try r.sync(audio: TeamsAudio.current(), micAllowed: true)
+        try await Task.sleep(for: .seconds(5))
+        r.stop()
+        let mic = try AudioFiles.read(url.appendingPathComponent("io.caf"))
+        let rms = mic.isEmpty ? 0 : sqrt(mic.reduce(0) { $0 + $1 * $1 } / Float(mic.count))
+        try Data(String(format: "microfono: %.1f s, livello medio %.5f, massimo %.3f\n",
+                        Double(mic.count) / 16_000, rms, mic.map(abs).max() ?? 0).utf8)
+            .write(to: url.appendingPathComponent("risultato.txt"))
     case "--monitor":  // secondi: stampa cosa vede l'app di Teams
         await SelfTest.monitor(seconds: Double(args[2]) ?? 10)
     case "--snapshot":  // cartella in cui salvare le immagini dell'interfaccia con dati finti

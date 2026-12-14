@@ -73,24 +73,16 @@ final class AppModel: ObservableObject {
         }
     }
 
-    /// Allinea la registrazione allo stato di Teams. Nel dubbio il microfono resta chiuso.
+    /// Allinea la registrazione ai dispositivi usati da Teams.
+    /// Dalla 0.2.0 il microfono è registrato per tutta la call, anche in muto su Teams:
+    /// il Mac non espone lo stato del muto di Teams (vedi CHANGELOG).
     private func sync() {
-        guard let recorder, let id = recordingID else { return }
+        guard let recorder else { return }
         let audio = monitor.audio
         let device = audio.inputDevice ?? AudioSystem.defaultInputDevice
-        let state: MicState
-        if let device, AudioSystem.isInputMuted(device) {
-            state = .mutedOnMac
-        } else {
-            switch api.isMuted {
-            case true?: state = .mutedInTeams
-            case false?: state = .recording
-            case nil: state = .unknown
-            }
-        }
+        let state: MicState = device.map(AudioSystem.isInputMuted) == true ? .mutedOnMac : .recording
         if state != micState { micState = state }
-        if state == .unknown, store.meeting(id)?.micUnverified != true { store.update(id) { $0.micUnverified = true } }
-        do { try recorder.sync(audio: audio, micAllowed: state == .recording) } catch {
+        do { try recorder.sync(audio: audio, micAllowed: true) } catch {
             if alert == nil { alert = error.localizedDescription }
         }
     }

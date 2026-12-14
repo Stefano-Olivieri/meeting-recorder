@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0 (14 dicembre 2026)
+
+**La tua voce viene registrata, anche quando sei in muto su Teams.** Una prova ha mostrato che il Mac non vede quando ti metti in muto su Teams, perciò per ora il microfono è registrato per tutta la call: quello che dici in muto finisce nell'audio e nella trascrizione. Il rispetto del muto arriverà in una prossima versione.
+
+- Nella finestra e nel popup un avviso ricorda che il microfono è registrato anche in muto.
+- Il menu dell'icona in alto, durante la registrazione, mostra lo stesso avviso.
+
 ## 0.1.1 (14 dicembre 2026)
 
 **La tua voce non viene ancora registrata.** Microsoft ha ritirato il 30 giugno 2026 l'API di Teams che l'app usava per sapere quando sei in muto. Il nuovo metodo arriverà in una prossima versione.
