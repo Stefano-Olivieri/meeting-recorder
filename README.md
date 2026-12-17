@@ -1,102 +1,106 @@
 # Meeting Recorder
 
-App per Mac che registra le call di Microsoft Teams e le trascrive indicando chi parla. Funziona tutto sul tuo Mac: niente abbonamenti, e audio e testi non vengono inviati a nessun servizio.
+**English** · [Italiano](README.it.md)
 
-![Finestra con una trascrizione di esempio](docs/finestra.png)
+A Mac app that records Microsoft Teams calls and transcribes them, showing who said what. Everything runs on your Mac: no subscription, and no audio or text is sent to any service.
 
-> **Stato: versione 0.2.0. Il tuo microfono viene registrato per tutta la call, anche quando sei in muto su Teams.** L'app usava l'API locale di Teams per sapere quando sei in muto, ma Microsoft [l'ha ritirata il 30 giugno 2026](https://mc.merill.net/message/MC1266901), e il Mac non espone il muto di Teams in altro modo. Il rispetto del muto arriverà in una prossima versione.
+The app's interface is in Italian. Menu and button names below are given in English, with the Italian label in brackets.
+
+![Window showing a sample transcript](docs/finestra.png)
+
+> **Status: version 0.2.0. Your microphone is recorded for the whole call, even while you are muted in Teams.** The app used the Teams local API to know when you are muted, but Microsoft [retired it on 30 June 2026](https://mc.merill.net/message/MC1266901), and macOS does not expose the Teams mute state any other way. Respecting mute will come in a later version.
 >
-> Rilevamento della call, popup e registrazione degli altri funzionano in una call reale. Trascrizione, divisione delle voci e rimozione dell'eco sono state provate solo con audio sintetico.
+> Call detection, the popup and recording the other participants work in a real call. Transcription, speaker separation and echo removal have only been tested with synthetic audio.
 
-## Cosa fa
+## What it does
 
-- **Ti ricorda di registrare.** Quando inizia una call su Teams compare un popup con *Registra* e *Ignora*. Non parte nulla senza il tuo clic, e a fine call si ferma da sola.
-- **Registra te e gli altri su tracce separate**, senza driver audio aggiuntivi e senza bot che entrano nella call.
-- **Registra anche in muto, per ora.** Il microfono è registrato per tutta la call, anche quando sei in muto su Teams (vedi *Stato*).
-- **Funziona anche con le casse.** Le voci degli altri riprese dal microfono vengono tolte prima della trascrizione.
-- **Trascrive in italiano e inglese**, riconoscendo la lingua della call.
-- **Distingue le voci**: *Io*, *Persona 1*, *Persona 2*… Puoi rinominarle e, se il conteggio automatico sbaglia, indicare quante persone parlano.
-- **Tiene un archivio** con ricerca, riascolto da un punto preciso e un file Markdown per ogni call.
+- **Reminds you to record.** When a Teams call starts, a popup appears with *Record* (*Registra*) and *Ignore* (*Ignora*). Nothing starts without your click, and recording stops on its own when the call ends.
+- **Records you and the others on separate tracks**, with no extra audio drivers and no bot joining the call.
+- **Records while muted, for now.** The microphone is recorded for the whole call, even while you are muted in Teams (see *Status*).
+- **Works with speakers too.** The other participants' voices picked up by your microphone are removed before transcription.
+- **Transcribes Italian and English**, detecting the language of each call.
+- **Tells voices apart**: *Me* (*Io*), *Person 1* (*Persona 1*), *Person 2*… You can rename them and, if the automatic count is wrong, set how many people are speaking.
+- **Keeps an archive** with search, playback from any point and a Markdown file for each call.
 
-## Requisiti
+## Requirements
 
-- Mac con chip Apple e macOS 14.4 o successivo (provata su M2 con macOS 27.2)
-- Microsoft Teams (nuova versione)
-- Per compilare: Command Line Tools con Swift 6.2 o successivo. Xcode completo non serve.
+- Mac with Apple silicon and macOS 14.4 or later (tested on an M2 with macOS 27.2)
+- Microsoft Teams (new version)
+- To build: Command Line Tools with Swift 6.2 or later. Full Xcode is not needed.
 
-## Installazione
+## Installation
 
 ```bash
-xcode-select --install   # solo se non hai già i Command Line Tools
+xcode-select --install   # only if you don't have the Command Line Tools yet
 ./scripts/build-app.sh
 cp -R "dist/Meeting Recorder.app" /Applications/
 open "/Applications/Meeting Recorder.app"
 ```
 
-Alla prima trascrizione vengono scaricati i modelli da Hugging Face (circa 630 MB) e preparati per il tuo Mac: può volerci qualche minuto. Dopo non serve più internet.
+The first transcription downloads the models from Hugging Face (about 630 MB) and prepares them for your Mac: this can take a few minutes. After that no internet connection is needed.
 
-### Primo avvio
+### First launch
 
-1. **Concedi i permessi.** Alla prima registrazione macOS chiede l'accesso al microfono e all'audio di sistema.
-2. **Facoltativo:** dal menu nella barra in alto attiva *Apri all'avvio del Mac*. Il popup compare solo se l'app è aperta.
+1. **Grant the permissions.** On the first recording macOS asks for access to the microphone and to system audio.
+2. **Optional:** from the menu bar icon, turn on *Open at login* (*Apri all'avvio del Mac*). The popup only appears while the app is running.
 
-Se ricompili l'app, macOS può chiedere di nuovo i permessi, perché non è firmata con un certificato Apple.
+If you rebuild the app, macOS may ask for the permissions again, because it is not signed with an Apple certificate.
 
-## Dove sono i file
+## Where the files are
 
-Ogni call è una cartella in `~/MeetingRecorder`:
+Each call is a folder in `~/MeetingRecorder`:
 
-| File | Contenuto |
+| File | Contents |
 |---|---|
-| `trascrizione.md` | Testo con nomi e orari |
-| `audio.m4a` | Audio completo, circa 25 MB all'ora |
-| `altri.m4a`, `parole.json` | Servono a ridividere le voci (altri 25 MB all'ora) |
-| `call.json` | Dati usati dall'app |
+| `trascrizione.md` | Transcript with names and times |
+| `audio.m4a` | Full audio, about 25 MB per hour |
+| `altri.m4a`, `parole.json` | Used to re-split the voices (another 25 MB per hour) |
+| `call.json` | Data used by the app |
 
-I modelli sono in `~/Library/Application Support/MeetingRecorder`.
+The models are in `~/Library/Application Support/MeetingRecorder`.
 
-## Come funziona
+## How it works
 
-| Passaggio | Tecnologia |
+| Step | Technology |
 |---|---|
-| Audio di Teams | Process tap di Core Audio |
-| Inizio e fine call | Uso dell'audio da parte di Teams |
-| Muto | Non ancora rilevato: l'API locale di Teams è stata ritirata e il Mac non espone il muto |
-| Eco | Filtro adattivo di Kalman in frequenza, con la traccia di Teams come riferimento |
-| Trascrizione | Whisper large-v3 turbo con [WhisperKit](https://github.com/argmaxinc/WhisperKit) |
-| Parlato e voci | [FluidAudio](https://github.com/FluidInference/FluidAudio) |
+| Teams audio | Core Audio process tap |
+| Call start and end | Teams' use of audio devices |
+| Mute | Not detected yet: the Teams local API was retired and macOS does not expose mute |
+| Echo | Frequency-domain adaptive Kalman filter, using the Teams track as reference |
+| Transcription | Whisper large-v3 turbo with [WhisperKit](https://github.com/argmaxinc/WhisperKit) |
+| Speech and voices | [FluidAudio](https://github.com/FluidInference/FluidAudio) |
 
-Prove da riga di comando, con `MeetingRecorder` in `.build/release`:
+Command-line tests, with `MeetingRecorder` in `.build/release`:
 
 ```bash
-MeetingRecorder --test-echo vicino.wav lontano.wav   # misura la rimozione dell'eco (WAV mono, 16 kHz)
-MeetingRecorder --transcribe cartella                # trascrive io.caf e altri.caf
-MeetingRecorder --voices cartella 3                  # ridivide le voci fra 3 persone
-MeetingRecorder --monitor 30                         # mostra per 30 s cosa rileva di Teams
+MeetingRecorder --test-echo near.wav far.wav   # measures echo removal (mono WAV, 16 kHz)
+MeetingRecorder --transcribe folder            # transcribes io.caf and altri.caf
+MeetingRecorder --voices folder 3              # re-splits the voices among 3 people
+MeetingRecorder --monitor 30                   # shows for 30 s what it detects from Teams
 ```
 
-## Limiti noti
+## Known limitations
 
-- Il microfono viene registrato anche quando sei in muto su Teams: quello che dici in muto finisce nella trascrizione.
-- Solo Microsoft Teams. Zoom, Meet e Slack non sono rilevati.
-- Con registrazioni brevi o voci simili il conteggio automatico può unire due persone: indica il numero in *Persone*.
-- Una sola lingua per call.
+- The microphone is recorded even while you are muted in Teams: what you say while muted ends up in the transcript.
+- Microsoft Teams only. Zoom, Meet and Slack are not detected.
+- With short recordings or similar voices the automatic count can merge two people: set the number in *People* (*Persone*).
+- One language per call.
 
-## Idee per il futuro
+## Ideas for the future
 
-- Elenco delle azioni da fare
-- Riassunto della call
+- List of action items
+- Call summary
 
-## Privacy e consenso
+## Privacy and consent
 
-L'app non avvisa gli altri partecipanti. Informali prima di registrare, e verifica le leggi del tuo Paese e le regole della tua azienda.
+The app does not notify the other participants. Tell them before you record, and check the laws of your country and your company's rules.
 
-Progetto indipendente, non affiliato a Microsoft.
+Independent project, not affiliated with Microsoft.
 
-## Versioni
+## Versions
 
-Il numero della versione installata è nel menu *Aiuto* e nel menu dell'icona in alto. Le novità di ogni versione sono nel [CHANGELOG](CHANGELOG.md).
+The installed version number is in the *Help* (*Aiuto*) menu and in the menu bar icon's menu. What changed in each version is in the [CHANGELOG](CHANGELOG.en.md).
 
-## Licenza
+## License
 
 [MIT](LICENSE)
